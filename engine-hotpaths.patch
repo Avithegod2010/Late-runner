@@ -1,0 +1,108 @@
+diff --git a/src/game/engine.ts b/src/game/engine.ts
+index c2357cf..c2bec17 100755
+--- a/src/game/engine.ts
++++ b/src/game/engine.ts
+@@ -296,6 +296,13 @@ interface ZepBoss {
+ }
+ /** world collectible pickup */
+ interface CollectiblePickup { lane: number; z: number; def: CollectibleDef; spin: number; }
++/** reusable painter's-algorithm entry for the per-frame entity sort */
++interface DrawEntry { z: number; layer: number; kind: number; ref: unknown; }
++/** far-to-near with a layer tiebreak for near-overlapping z (kind codes: 0 car, 1 coin, 2 hazard, 3 pickup, 4 toll, 5 roadside, 6 collectible) */
++function compareDrawEntries(a: DrawEntry, b: DrawEntry): number {
++  const depth = b.z - a.z;
++  return Math.abs(depth) < 0.8 ? a.layer - b.layer : depth;
++}
+ /** co-op second rider */
+ interface CoopRider {
+   lane: number;
+@@ -4648,7 +4655,9 @@ export class Engine {
+
+   private drawProps() {
+     const { ctx } = this;
+-    const sorted = [...this.props].sort((a, b) => b.z - a.z);
++    // props is a stable per-run array only consumed here — sort it in place
++    const sorted = this.props;
++    sorted.sort((a, b) => b.z - a.z);
+     for (const p of sorted) {
+       const s = this.scaleAt(p.z);
+       if (s < 0.045) continue;
+@@ -5059,22 +5068,53 @@ export class Engine {
+
+   /* ---------------- entities ---------------- */
+
++  /** pooled painter's-algorithm entries — reused across frames to avoid GC churn */
++  private drawList: DrawEntry[] = [];
++  private drawCount = 0;
++
++  private pushDraw(z: number, layer: number, kind: number, ref: unknown) {
++    const n = this.drawCount;
++    const e = this.drawList[n];
++    if (e === undefined) {
++      this.drawList[n] = { z, layer, kind, ref };
++    } else {
++      e.z = z;
++      e.layer = layer;
++      e.kind = kind;
++      e.ref = ref;
++    }
++    this.drawCount = n + 1;
++  }
++
+   private drawEntities() {
+-    const all: { z: number; layer: number; draw: () => void }[] = [];
+-    for (const c of this.cars) all.push({ z: c.z, layer: 2, draw: () => this.drawCar(c) });
+-    for (const co of this.coins) all.push({ z: co.z, layer: 0, draw: () => this.drawCoin(co) });
+-    for (const h of this.hazards) all.push({ z: h.z + 0.01, layer: 1, draw: () => this.drawHazard(h) });
+-    for (const p of this.pickups) all.push({ z: p.z, layer: 1, draw: () => this.drawPickup(p) });
+-    for (const g of this.tollGates) all.push({ z: g.z, layer: 1, draw: () => this.drawTollGate(g) });
+-    for (const p of this.roadside) all.push({ z: p.z, layer: 1, draw: () => this.drawRoadProp(p) });
+-    if (this.collectible) {
+-      all.push({ z: this.collectible.z, layer: 1, draw: () => this.drawCollectible(this.collectible!) });
++    this.drawCount = 0;
++    for (const c of this.cars) this.pushDraw(c.z, 2, 0, c);
++    for (const co of this.coins) this.pushDraw(co.z, 0, 1, co);
++    for (const h of this.hazards) this.pushDraw(h.z + 0.01, 1, 2, h);
++    for (const p of this.pickups) this.pushDraw(p.z, 1, 3, p);
++    for (const g of this.tollGates) this.pushDraw(g.z, 1, 4, g);
++    for (const p of this.roadside) this.pushDraw(p.z, 1, 5, p);
++    if (this.collectible) this.pushDraw(this.collectible.z, 1, 6, this.collectible);
++    // park idle pooled entries at an unreachable depth so they sort to the back
++    const list = this.drawList;
++    for (let i = this.drawCount; i < list.length; i++) {
++      list[i].z = -1e9;
++      list[i].layer = 9;
++    }
++    list.sort(compareDrawEntries);
++    const n = this.drawCount;
++    for (let i = 0; i < n; i++) {
++      const e = list[i];
++      switch (e.kind) {
++        case 0: this.drawCar(e.ref as Car); break;
++        case 1: this.drawCoin(e.ref as Coin); break;
++        case 2: this.drawHazard(e.ref as Hazard); break;
++        case 3: this.drawPickup(e.ref as Pickup); break;
++        case 4: this.drawTollGate(e.ref as TollGate); break;
++        case 5: this.drawRoadProp(e.ref as RoadProp); break;
++        case 6: this.drawCollectible(e.ref as CollectiblePickup); break;
++      }
+     }
+-    all.sort((a, b) => {
+-      const depth = b.z - a.z;
+-      return Math.abs(depth) < 0.8 ? a.layer - b.layer : depth;
+-    });
+-    for (const e of all) e.draw();
+   }
+
+   /** World Exploration collectible: a gleaming artifact bobbing over a lore ring. */
+@@ -5916,7 +5956,9 @@ export class Engine {
+   /** Cruisers hunting you from behind, cut off by the bottom edge. */
+   private drawChasers() {
+     const { ctx, W, H } = this;
+-    const sorted = [...this.chasers].sort((a, b) => a.closeness - b.closeness);
++    // update loops don't depend on chaser order, so sort in place
++    const sorted = this.chasers;
++    sorted.sort((a, b) => a.closeness - b.closeness);
+     for (const c of sorted) {
+       const k = Math.max(0, Math.min(1, c.closeness));
+       const scale = 0.8 + k * 0.75;
