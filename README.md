@@ -8,6 +8,8 @@
 
 </div>
 
+**First ride:** On a keyboard, use **← / →** to steer and **Space** to jump. On a phone, swipe left or right to steer and up to jump. [See all controls](#controls) for braking, tricks and gamepads.
+
 ## 🏍️ Gameplay
 
 <p align="center">
@@ -19,7 +21,7 @@
   </a>
 </p>
 
-Play on a phone or computer. Saves stay in the browser, and the game works offline after it loads.
+Progress stays in this browser. For offline play, load the game online first.
 
 <a name="whats-inside"></a>
 
