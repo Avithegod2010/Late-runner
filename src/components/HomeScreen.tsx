@@ -215,38 +215,38 @@ export default function HomeScreen(props: Props) {
         </button>
 
         <div className="flex items-center gap-1.5">
-          <TopChip onClick={() => open("shop")} title="Coins — open shop">
+          <TopChip onClick={() => open("shop")} title={tr("home.coins")}>
             <CoinIcon size={18} />
             <span className="font-display text-xs font-black text-yellow-300 sm:text-sm">{profile.wallet.toLocaleString()}</span>
             <span className="flex h-4 w-4 items-center justify-center rounded-md bg-emerald-500 font-display text-[10px] font-black text-white">+</span>
           </TopChip>
           <span className="hidden sm:block">
-            <TopChip onClick={() => open("missions")} title="Rescue tickets">
+            <TopChip onClick={() => open("missions")} title={tr("home.rescueTickets")}>
               <ShieldIcon size={16} />
               <span className="font-display text-xs font-black text-cyan-200">{profile.rescueTickets}/3</span>
             </TopChip>
           </span>
           {profile.hotStreak > 0 && (
-            <TopChip onClick={() => open("profile")} title="Hot streak: beat your last score to keep it">
+            <TopChip onClick={() => open("profile")} title={tr("home.hotStreak")}>
               <FlameIcon size={16} />
               <span className="font-display text-xs font-black text-orange-300">×{profile.hotStreak}</span>
             </TopChip>
           )}
           {profile.crates > 0 && (
-            <TopChip onClick={() => open("upgrades")} title="Unopened crates">
+            <TopChip onClick={() => open("upgrades")} title={tr("home.unopenedCrates")}>
               <SparkleIcon size={16} />
               <span className="font-display text-xs font-black text-fuchsia-200">{profile.crates}</span>
             </TopChip>
           )}
           {installAvailable && (
-            <IconBtn label="Install" onClick={() => { props.onUi(); props.onInstall(); }}>
+            <IconBtn label={tr("home.install")} onClick={() => { props.onUi(); props.onInstall(); }}>
               <InstallIcon size={18} />
             </IconBtn>
           )}
-          <IconBtn label="Sound" onClick={props.onToggleMute}>
+          <IconBtn label={tr("home.sound")} onClick={props.onToggleMute}>
             {muted ? <SoundOffIcon size={18} /> : <SoundOnIcon size={18} />}
           </IconBtn>
-          <IconBtn label="Settings" onClick={() => open("settings")}>
+          <IconBtn label={tr("home.settings")} onClick={() => open("settings")}>
             <GearIcon size={18} />
           </IconBtn>
         </div>
@@ -282,7 +282,7 @@ export default function HomeScreen(props: Props) {
             big
             icon={<ShopIcon size={24} />}
             label={tr("tile.shop", "SHOP")}
-            sub={affordable ? `${affordable} affordable` : "Bikes · gear · horns"}
+            sub={affordable ? `${affordable} affordable` : tr("home.shopItems")}
             badge={affordable || null}
             gradient="linear-gradient(160deg,#ff4da6,#a21caf)"
             glow="rgba(255,77,166,0.45)"
@@ -305,7 +305,7 @@ export default function HomeScreen(props: Props) {
           <WallTile
             icon={<SparkleIcon size={22} />}
             label={tr("tile.upgrades", "UPGRADES")}
-            sub={profile.crates ? `${profile.crates} crate${profile.crates > 1 ? "s" : ""}` : "Perks · crates"}
+            sub={profile.crates ? `${profile.crates} crate${profile.crates > 1 ? "s" : ""}` : tr("home.upgradeItems")}
             badge={profile.crates || null}
             gradient="linear-gradient(160deg,#a78bfa,#6d28d9)"
             onClick={() => open("upgrades")}
@@ -325,7 +325,7 @@ export default function HomeScreen(props: Props) {
           <WallTile
             icon={<CalendarIcon size={22} />}
             label={tr("tile.daily", "DAILY")}
-            sub={dailyBest ? `Best ${dailyBest.toLocaleString()}` : "Same seed worldwide"}
+            sub={dailyBest ? `Best ${dailyBest.toLocaleString()}` : tr("home.sharedSeed")}
             badge={dailyBest ? null : "!"}
             gradient="linear-gradient(160deg,#fbbf24,#c2410c)"
             glow={dailyBest ? undefined : "rgba(251,191,36,0.4)"}
@@ -342,14 +342,14 @@ export default function HomeScreen(props: Props) {
           <WallTile
             icon={<TrophyIcon size={22} />}
             label={tr("tile.ranks", "RANKS")}
-            sub={best ? `PB ${best.toLocaleString()}` : "Local legends"}
+            sub={best ? `PB ${best.toLocaleString()}` : tr("home.localLegends")}
             gradient="linear-gradient(160deg,#f59e0b,#92400e)"
             onClick={() => open("ranks")}
           />
           <WallTile
             icon={<RulerIcon size={22} />}
             label={tr("tile.routelab", "ROUTE LAB")}
-            sub="Seeds · modifiers"
+            sub={tr("home.routeItems")}
             gradient="linear-gradient(160deg,#22d3ee,#0e7490)"
             onClick={() => open("route")}
           />
@@ -364,7 +364,7 @@ export default function HomeScreen(props: Props) {
           <WallTile
             icon={<PlayIcon size={20} />}
             label={tr("tile.replay", "REPLAY")}
-            sub="Last run"
+            sub={tr("home.lastRun")}
             gradient="linear-gradient(160deg,#818cf8,#3730a3)"
             onClick={() => open("replay")}
           />
@@ -375,7 +375,7 @@ export default function HomeScreen(props: Props) {
           <div className="flex items-center gap-2">
             <button
               onClick={() => props.onCycleBike(-1)}
-              aria-label="Previous bike"
+              aria-label={tr("home.previousBike")}
               className="btn-neon flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/60 font-display text-sm font-black text-white backdrop-blur-sm"
             >
               ‹
@@ -392,7 +392,7 @@ export default function HomeScreen(props: Props) {
             </button>
             <button
               onClick={() => props.onCycleBike(1)}
-              aria-label="Next bike"
+              aria-label={tr("home.nextBike")}
               className="btn-neon flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/60 font-display text-sm font-black text-white backdrop-blur-sm"
             >
               ›
@@ -461,7 +461,7 @@ export default function HomeScreen(props: Props) {
               {settings.mode === "tournament" ? `CUP · ${cupNames[0]}` : tr(("mode." + currentMode.id) as I18nKey, currentMode.name).toUpperCase()}
             </span>
           </button>
-          <span className="hidden font-display text-[9px] font-bold tracking-widest text-white/45 sm:block">OR PRESS SPACE</span>
+          <span className="hidden font-display text-[9px] font-bold tracking-widest text-white/45 sm:block">{tr("home.pressSpace")}</span>
         </div>
       </div>
 
@@ -474,7 +474,7 @@ export default function HomeScreen(props: Props) {
           >
             <div className="mb-3 flex items-center justify-between">
               <span className="font-display text-sm font-black tracking-[0.2em] text-white">{tr("label.selectMode", "SELECT MODE")}</span>
-              <button onClick={() => setModeSheet(false)} className="btn-neon rounded-lg bg-white/10 p-1.5 text-white" aria-label="Close">
+              <button onClick={() => setModeSheet(false)} className="btn-neon rounded-lg bg-white/10 p-1.5 text-white" aria-label={tr("home.close")}>
                 <XIcon size={16} />
               </button>
             </div>
@@ -540,7 +540,7 @@ export default function HomeScreen(props: Props) {
 
             {settings.mode === "daily" && (
               <div className="mt-3 flex items-center justify-between rounded-xl border border-white/10 bg-black/30 px-3 py-2">
-                <span className="font-display text-[10px] font-bold text-white/75">TODAY'S SEED #{todayKey()}</span>
+                <span className="font-display text-[10px] font-bold text-white/75">{tr("home.dailySeed")} #{todayKey()}</span>
                 <span className="font-display text-xs font-black" style={{ color: accent }}>{dailyBest.toLocaleString()}</span>
               </div>
             )}

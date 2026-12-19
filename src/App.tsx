@@ -17,7 +17,7 @@ import {
   type Profile, type RunResult, type Mission, type Badge,
 } from "./game/progression";
 import { KEYMAP_ACTIONS, DEFAULT_KEYMAP, keyLabel, normalizeKey, type KeyAction } from "./game/keymap";
-import { LANGS } from "./game/i18n";
+import { LANGS, t } from "./game/i18n";
 import { buildScoreCard, shareOrDownload } from "./game/scorecard";
 import { RunClipRecorder, downloadClip, shareClip } from "./game/runClip";
 import { sfx } from "./game/audio";
@@ -3427,7 +3427,7 @@ export default function App() {
 
             {/* ---- v1.0: language ---- */}
             <div>
-              <div className="mb-1.5 font-display text-[10px] font-bold tracking-[0.24em] text-white/70">LANGUAGE · MENU TEXT</div>
+              <div className="mb-1.5 font-display text-[10px] font-bold tracking-[0.24em] text-white/70">{t(settings.lang, "settings.menuLanguage")}</div>
               <Seg options={LANGS.map((l) => ({ id: l.id, name: l.name.toUpperCase() }))}
                 value={settings.lang ?? "en"} onChange={(v) => { tapUi(); set("lang", v); }} accent={accent} />
             </div>
